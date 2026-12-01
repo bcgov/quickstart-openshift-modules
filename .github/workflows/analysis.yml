@@ -148,6 +148,6 @@ jobs:
       pull-requests: read
     runs-on: ubuntu-26.04
     steps:
-      - uses: bcgov/actions/workflow-results@d26971cf8dd5c7349e732d0fd516f8d9cbac3627 # v0.17.0
+      - uses: bcgov/actions/workflow-results@92b2d30258fc67af14cdaa1b6ffddbf6dce86118 # v0.17.0
         with:
           needs: ${{ toJson(needs) }}
