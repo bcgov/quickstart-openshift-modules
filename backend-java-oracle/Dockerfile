@@ -19,6 +19,7 @@ FROM quay.io/quarkus/quarkus-micro-image:2.0
 
 # Port and health check
 EXPOSE 3000
+HEALTHCHECK --interval=300s --timeout=3s CMD curl -f http://localhost:3000/q/health/ready || exit 1
 
 # Startup
 COPY --chown=1001:root --from=build /project/target/*-runner /app
