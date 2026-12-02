@@ -10,6 +10,7 @@ Modular plug-ins for the [QuickStart for OpenShift](https://github.com/bcgov/qui
 ## Available Modules
 
 * **Java Backend (`backend-java`)**: Cloud Native Java with [Quarkus](https://quarkus.io/) compiled to native binary with GraalVM. Features embedded [Flyway](https://flywaydb.org/) migrations run at startup and modern OpenShift deployment templates.
+* **Java + Oracle Backend (`backend-java-oracle`)**: The Java backend variant for legacy Oracle databases behind an encrypted (TCPS) listener.
 * **Python Backend (`backend-py`)**: High-performance backend built with [FastAPI](https://fastapi.tiangolo.com/).
 
 ## Integration

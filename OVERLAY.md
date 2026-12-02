@@ -19,6 +19,7 @@ quickstart-openshift/
 
 Modules in this repository provide alternative, drop-in backend implementations:
 * **`backend-java/`**: Quarkus Native (GraalVM) with Java 21 LTS bytecode, embedded Flyway migrations, and sub-second startup.
+* **`backend-java-oracle/`**: Quarkus Native (GraalVM) reading from a legacy Oracle database over an encrypted (TCPS) listener. No Postgres, no Flyway.
 * **`backend-py/`**: FastAPI with Python 3.14, SQLAlchemy, and automated model generation.
 
 When a module is selected, its directory maps directly to the root `backend/` directory of the target project:
@@ -125,6 +126,13 @@ The template must match the parameter conventions consumed by `bcgov/quickstart-
 * **FastAPI Python (`backend-py`)**: Includes `backend-py/db/migrations` run via Flyway under `py_api` schema.
 
 ---
+
+### E. Oracle module (`backend-java-oracle`)
+Same file taxonomy and port contract as above, with these differences:
+* **Overlay scope:** `backend/` only. The target's `database` and `migrations` components are not used by this backend.
+* **Secret binding:** `${NAME}-${ZONE}-oracle` with keys `oracle-host`, `oracle-service`, `oracle-user`, `oracle-password`, `oracle-secret` (trust store password). The listener port is the `ORACLEDB_PORT` template parameter (default `1543`).
+* **Encrypted listener:** an init container (`nr-forest-client-commons/certextractor`) writes the listener certificate to a trust store at `/cert/jssecacerts` (shared `emptyDir`). Port `1521` is plain text and skipped.
+* **Readiness:** `/q/health/ready`, which includes a database check.
 
 ## 4. Local Development (`docker-compose.yml`) Contract
 
