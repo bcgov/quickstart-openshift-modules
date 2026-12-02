@@ -26,7 +26,7 @@ jobs:
       pull-requests: read
     strategy:
       matrix:
-        package: [backend-java, backend-py, migrations-py]
+        package: [backend-java, backend-java-oracle, backend-py, migrations-py]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
