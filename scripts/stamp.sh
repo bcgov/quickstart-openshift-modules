@@ -34,9 +34,16 @@ rm -rf "${target}/.git"
 
 # 2-3. Replace the default backend with the module. Copy only files git would
 # publish (tracked or new, not ignored), so build output such as target/ stays out.
+# Tracked files deleted locally are still listed by git; skip them.
 rm -rf "${target}/backend"
 mkdir "${target}/backend"
-(cd "${source_dir}" && git ls-files -z --cached --others --exclude-standard . | tar --null -T - -cf -) |
-  tar -C "${target}/backend" -xf -
+(
+  cd "${source_dir}"
+  git ls-files -z --cached --others --exclude-standard . |
+    while IFS= read -r -d '' f; do
+      if [ -e "$f" ] || [ -L "$f" ]; then printf '%s\0' "$f"; fi
+    done |
+    tar --null -T - -cf -
+) | tar -C "${target}/backend" -xf -
 
 echo "Stamped ${module} onto quickstart-openshift main at ${target}"
