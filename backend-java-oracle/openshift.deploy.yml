@@ -85,7 +85,26 @@ objects:
             - name: certextractor
               image: ${REGISTRY}/bcgov/nr-forest-client-commons/certextractor:${CERTEXTRACTOR_VERSION}
               imagePullPolicy: Always
+              # The extractor trusts whatever certificate the listener presents and exits 0 even on
+              # failure, so pin it: fail (and let Kubernetes retry) unless the extracted certificate
+              # matches oracle-cert-sha256. Update that key when the listener's certificate rotates.
+              command:
+                - sh
+                - -ec
+                - |
+                  sh /app/startup.sh
+                  actual="$(openssl x509 -in "/cert/$ORACLEDB_HOST.pem" -noout -fingerprint -sha256 | cut -d= -f2)"
+                  if [ "$actual" != "$ORACLEDB_CERT_SHA256" ]; then
+                    echo "Listener certificate SHA-256 $actual does not match oracle-cert-sha256" >&2
+                    exit 1
+                  fi
+                  test -s /cert/jssecacerts
               env:
+                - name: ORACLEDB_CERT_SHA256
+                  valueFrom:
+                    secretKeyRef:
+                      name: ${NAME}-${ZONE}-oracle
+                      key: oracle-cert-sha256
                 - name: ORACLEDB_HOST
                   valueFrom:
                     secretKeyRef:

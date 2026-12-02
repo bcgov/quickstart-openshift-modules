@@ -130,8 +130,8 @@ The template must match the parameter conventions consumed by `bcgov/quickstart-
 ### E. Oracle module (`backend-java-oracle`)
 Same file taxonomy and port contract as above, with these differences:
 * **Overlay scope:** `backend/` only. The target's `database` and `migrations` components are not used by this backend.
-* **Secret binding:** `${NAME}-${ZONE}-oracle` with keys `oracle-host`, `oracle-service`, `oracle-user`, `oracle-password`, `oracle-secret` (trust store password). The listener port is the `ORACLEDB_PORT` template parameter (default `1543`).
-* **Encrypted listener:** an init container (`nr-forest-client-commons/certextractor`) writes the listener certificate to a trust store at `/cert/jssecacerts` (shared `emptyDir`). Port `1521` is plain text and skipped.
+* **Secret binding:** `${NAME}-${ZONE}-oracle` with keys `oracle-host`, `oracle-service`, `oracle-user`, `oracle-password`, `oracle-secret` (trust store password), `oracle-cert-sha256` (pinned listener certificate fingerprint). The listener port is the `ORACLEDB_PORT` template parameter (default `1543`).
+* **Encrypted listener:** an init container (`nr-forest-client-commons/certextractor`) writes the listener certificate to a trust store at `/cert/jssecacerts` (shared `emptyDir`). The init container fails unless that certificate matches `oracle-cert-sha256`.
 * **Readiness:** `/q/health/ready`, which includes a database check.
 
 ## 4. Local Development (`docker-compose.yml`) Contract

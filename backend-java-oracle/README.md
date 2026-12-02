@@ -6,13 +6,13 @@ Unlike `backend-java`, there is no Postgres and no Flyway: the Oracle schema alr
 
 ## How the encrypted connection works
 
-1. An init container (`ghcr.io/bcgov/nr-forest-client-commons/certextractor`) connects to the listener, extracts its certificate and writes a trust store to `/cert/jssecacerts`. Port `1521` is treated as plain text and skipped.
+1. An init container (`ghcr.io/bcgov/nr-forest-client-commons/certextractor`) connects to the listener, extracts its certificate and writes a trust store to `/cert/jssecacerts`, then fails unless the certificate matches the pinned `oracle-cert-sha256`.
 2. The app's JDBC URL (`application.properties`) points at `tcps://` and uses that trust store.
 3. The `Dockerfile` re-enables the TLS_RSA cipher suites and SHA-1 signatures that Oracle 19c TCPS needs and the JDK disables by default.
 
 ## Configuration
 
-Secret `${NAME}-${ZONE}-oracle` with keys `oracle-host`, `oracle-service`, `oracle-user`, `oracle-password` and `oracle-secret` (the trust store password). `ORACLEDB_PORT` is a template parameter (default `1543`).
+Secret `${NAME}-${ZONE}-oracle` with keys `oracle-host`, `oracle-service`, `oracle-user`, `oracle-password`, `oracle-secret` (the trust store password) and `oracle-cert-sha256` (the listener certificate's SHA-256 fingerprint, `AA:BB:...` as printed by `openssl x509 -fingerprint -sha256`). The init container refuses to start the app if the presented certificate doesn't match, so update that key when the listener's certificate rotates. `ORACLEDB_PORT` is a template parameter (default `1543`).
 
 ## Endpoints
 
