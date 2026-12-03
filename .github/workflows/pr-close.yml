@@ -26,5 +26,6 @@ jobs:
       cleanup: label
       packages: |
         backend-java
+        backend-java-oracle
         backend-py
         migrations-py

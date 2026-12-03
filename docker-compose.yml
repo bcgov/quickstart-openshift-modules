@@ -33,6 +33,13 @@ x-python-vars: &python-vars
   PYTHONUNBUFFERED: 1
   PYTHONPATH: /application/app/src
 
+x-oracle-vars: &oracle-vars
+  ORACLEDB_HOST: database-oracle
+  ORACLEDB_PORT: 1521
+  ORACLEDB_SERVICENAME: FREEPDB1
+  ORACLEDB_USER: system
+  ORACLEDB_PASSWORD: default
+
 services:
   database:
     image: postgres:19
@@ -117,4 +124,35 @@ services:
     ports: ["3001:3000"]
     depends_on:
       database:
+        condition: service_healthy
+
+  database-oracle:
+    profiles: ["oracle", "all"]
+    image: docker.io/gvenzl/oracle-free:slim
+    container_name: database-oracle
+    environment:
+      ORACLE_PASSWORD: default
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    ports: ["1521:1521"]
+
+  backend-java-oracle:
+    profiles: ["oracle", "all"]
+    image: docker.io/library/eclipse-temurin:21-jdk
+    container_name: backend-java-oracle
+    working_dir: /project
+    entrypoint: ./mvnw quarkus:dev -Dquarkus.http.host=0.0.0.0
+    volumes:
+      - "./backend-java-oracle:/project"
+    healthcheck:
+      test: timeout 10s bash -c 'true > /dev/tcp/127.0.0.1/3000'
+    environment:
+      <<: *oracle-vars
+      QUARKUS_DATASOURCE_JDBC_URL: jdbc:oracle:thin:@//database-oracle:1521/FREEPDB1
+    ports: ["3004:3000"]
+    depends_on:
+      database-oracle:
         condition: service_healthy

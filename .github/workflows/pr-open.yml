@@ -23,10 +23,12 @@ jobs:
     runs-on: ubuntu-26.04
     strategy:
       matrix:
-        package: [backend-java, backend-py, migrations-py]
+        package: [backend-java, backend-java-oracle, backend-py, migrations-py]
         include:
           - package: backend-java
             triggers: backend-java/
+          - package: backend-java-oracle
+            triggers: backend-java-oracle/
           - package: backend-py
             triggers: backend-py/
           - package: migrations-py

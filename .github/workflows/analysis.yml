@@ -91,6 +91,51 @@ jobs:
       - name: Run unit tests
         run: mvn -f pom.xml clean package
 
+  java-oracle:
+    name: Java (Oracle)
+    permissions:
+      contents: read  # Required for checkout
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-26.04
+    defaults:
+      run:
+        working-directory: backend-java-oracle
+    services:
+      oracle:
+        image: gvenzl/oracle-free:slim
+        env:
+          ORACLE_PASSWORD: default
+        options: >-
+          --health-cmd healthcheck.sh
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 30
+        ports:
+          - 1521:1521
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: "temurin"
+          java-version: "25"
+      - name: Cache local Maven repository
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-maven-oracle-${{ hashFiles('backend-java-oracle/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-oracle-
+
+      # Plain-text listener (1521); the encrypted (TCPS) path is not covered here
+      - name: Run unit tests
+        env:
+          ORACLEDB_HOST: localhost
+          ORACLEDB_PORT: "1521"
+          ORACLEDB_SERVICENAME: FREEPDB1
+          ORACLEDB_USER: system
+          ORACLEDB_PASSWORD: default
+        run: ./mvnw -B -f pom.xml clean package
+
   python:
     name: Python
     permissions:
@@ -140,7 +185,7 @@ jobs:
 
   results:
     name: Analysis Results
-    needs: [trivy, java, python]
+    needs: [trivy, java, java-oracle, python]
     if: always()
     permissions:
       contents: read
