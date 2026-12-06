@@ -167,28 +167,18 @@ To run the overlaid Java backend locally alongside PostgreSQL in a stamped `quic
 
 ## 5. Overlay Verification Procedure
 
-To verify drop-in compatibility against a target repository:
+`scripts/stamp.sh` repeats the devhub-templates scaffolder's file steps (fetch `quickstart-openshift` main, delete `backend/`, copy the module into `backend/`) using this working copy's module, so a module can be tested before devhub-templates points at it. It does not run the README templating, gold-cluster swap or GitHub repo creation.
 
 ```bash
-# 1. Clone fresh quickstart-openshift and quickstart-openshift-modules
-git clone https://github.com/bcgov/quickstart-openshift.git test-quickstart
-git clone https://github.com/bcgov/quickstart-openshift-modules.git test-modules
+# 1. Stamp a module onto a fresh quickstart-openshift main (target must not exist)
+scripts/stamp.sh backend-java .tmp/stamped
 
-# 2. Swap backend directory
-rm -rf test-quickstart/backend
-cp -r test-modules/backend-java test-quickstart/backend
+# 2. Verify native container build
+podman build -t test-backend-native .tmp/stamped/backend
 
-# 3. Verify clean directory state (no dangling files)
-ls -la test-quickstart/backend
-
-# 4. Verify native container build
-podman build -t test-backend-native test-quickstart/backend
-
-# 5. Apply the Java backend Compose definition from Section 4 to test-quickstart/docker-compose.yml
-# (Replace the default node backend service block with the Java service snippet)
-
-# 6. Verify local compose configuration and start services
-podman compose -f test-quickstart/docker-compose.yml config
-podman compose -f test-quickstart/docker-compose.yml up -d backend database
+# 3. Apply the module's Compose definition (Section 4) to .tmp/stamped/docker-compose.yml,
+#    then check and start it
+podman compose -f .tmp/stamped/docker-compose.yml config
+podman compose -f .tmp/stamped/docker-compose.yml up -d backend database
 curl -f http://localhost:3001/
 ```
