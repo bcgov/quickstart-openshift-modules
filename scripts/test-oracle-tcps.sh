@@ -63,7 +63,11 @@ for _ in $(seq 1 45); do
   fi
   sleep 2
 done
-[ "${healthy}" -eq 1 ] || { echo "Error: Oracle Free failed to become healthy" >&2; exit 1; }
+[ "${healthy}" -eq 1 ] || {
+  "${runtime}" logs --tail=40 "${db_ctr}" >&2 || true
+  echo "Error: Oracle Free failed to become healthy" >&2
+  exit 1
+}
 
 openssl req -x509 -newkey rsa:2048 -nodes \
   -keyout "${workdir}/key.pem" \
@@ -88,13 +92,21 @@ for _ in $(seq 1 15); do
   fi
   sleep 1
 done
-[ "${proxy_ready}" -eq 1 ] || { echo "Error: TLS proxy failed to bind port 1543" >&2; exit 1; }
+[ "${proxy_ready}" -eq 1 ] || {
+  "${runtime}" logs --tail=40 "${proxy_ctr}" >&2 || true
+  echo "Error: TLS proxy failed to bind port 1543" >&2
+  exit 1
+}
 
 echo "4. Extracting and pinning listener certificate via certextractor:${certextractor_version}..."
 # --user 1001:0 avoids "unable to find user app" in rootless Podman (OpenShift assigns a UID automatically).
+cert_mount="${vol_name}:/cert"
+if [ "${runtime##*/}" = "podman" ]; then
+  cert_mount="${vol_name}:/cert:U"
+fi
 "${runtime}" run --rm --user 1001:0 --network "${net_name}" \
   --cpus=1 --memory=512m \
-  -v "${vol_name}:/cert:U" \
+  -v "${cert_mount}" \
   -e ORACLEDB_HOST="${proxy_ctr}" \
   -e ORACLEDB_PORT=1543 \
   -e ORACLEDB_SECRET=changeit \
