@@ -24,12 +24,13 @@ proxy_ctr="oracle-tcps-proxy-${suffix}"
 app_ctr="oracle-tcps-app-${suffix}"
 image_tag="${IMAGE_TAG:-localhost/backend-java-oracle-tcps:${suffix}}"
 keep_image="${KEEP_IMAGE:-0}"
+built_image=0
 
 cleanup() {
   "${runtime}" rm -f "${app_ctr}" "${proxy_ctr}" "${db_ctr}" >/dev/null 2>&1 || true
   "${runtime}" volume rm -f "${vol_name}" >/dev/null 2>&1 || true
   "${runtime}" network rm "${net_name}" >/dev/null 2>&1 || true
-  if [ "${keep_image}" != "1" ] && [ "${SKIP_BUILD:-0}" != "1" ]; then
+  if [ "${keep_image}" != "1" ] && [ "${built_image}" = "1" ]; then
     "${runtime}" rmi -f "${image_tag}" >/dev/null 2>&1 || true
   fi
   rm -rf "${workdir}"
@@ -42,6 +43,7 @@ echo "1. Stamping backend-java-oracle onto quickstart-openshift main..."
 if [ "${SKIP_BUILD:-0}" != "1" ]; then
   echo "2. Building native container image (${image_tag})..."
   "${runtime}" build --memory=4g -t "${image_tag}" "${workdir}/stamped/backend"
+  built_image=1
 else
   echo "2. Skipping build (using ${image_tag})..."
 fi
@@ -103,6 +105,9 @@ echo "4. Extracting and pinning listener certificate via certextractor:${certext
 cert_mount="${vol_name}:/cert"
 if [ "${runtime##*/}" = "podman" ]; then
   cert_mount="${vol_name}:/cert:U"
+else
+  "${runtime}" run --rm --cpus=1 --memory=128m -v "${vol_name}:/cert" \
+    docker.io/library/alpine:3.21 chown 1001:0 /cert >/dev/null
 fi
 "${runtime}" run --rm --user 1001:0 --network "${net_name}" \
   --cpus=1 --memory=512m \
