@@ -21,9 +21,17 @@ Secret `${NAME}-${ZONE}-oracle` with keys `oracle-host`, `oracle-service`, `orac
 
 ## Local development and tests
 
-`docker-compose.yml` at the repo root has `database-oracle` and `backend-java-oracle` under the `oracle` profile. Local Oracle is plain text (port 1521); the TCPS path is covered by the deployment, not by local tests.
+`docker-compose.yml` at the repo root has `database-oracle` and `backend-java-oracle` under the `oracle` profile. Local Oracle is plain text (port 1521).
 
 ```shell
 podman compose --profile oracle up -d database-oracle
 ORACLEDB_HOST=localhost ORACLEDB_PORT=1521 ORACLEDB_SERVICENAME=FREEPDB1 ORACLEDB_USER=system ORACLEDB_PASSWORD=default ./mvnw test
 ```
+
+To smoke-test the stamped native image, `certextractor` init step, and `tcps://` JDBC wiring locally in Podman (against `gvenzl/oracle-free:slim` behind a `socat` TLS proxy), run:
+
+```shell
+scripts/test-oracle-tcps.sh
+```
+
+This does not replace verifying against a real OpenShift/BCGov Oracle 19c TCPS listener.
