@@ -66,7 +66,7 @@ jobs:
           fi
           echo "::add-mask::${password}"
           echo "password=${password}" >> "${GITHUB_OUTPUT}"
-      - uses: bcgov/actions-openshift/deployer@28318bca9a41c2b87533eeac7079b9ed1d7e8e73 # v0.12.0
+      - uses: bcgov/actions-openshift/deployer@4f90febac02688f457ab02f1b596aa069a118280 # v0.13.0
         id: deploy
         with:
           file: common/openshift.init.yml
@@ -111,7 +111,7 @@ jobs:
     outputs:
       triggered: ${{ steps.deploy.outputs.triggered }}
     steps:
-      - uses: bcgov/actions-openshift/deployer@28318bca9a41c2b87533eeac7079b9ed1d7e8e73 # v0.12.0
+      - uses: bcgov/actions-openshift/deployer@4f90febac02688f457ab02f1b596aa069a118280 # v0.13.0
         id: deploy
         with:
           file: ${{ matrix.file }}
