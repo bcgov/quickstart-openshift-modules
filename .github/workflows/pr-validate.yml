@@ -17,7 +17,7 @@ jobs:
       contents: read          # Required for repository access
       pull-requests: write    # Required for commenting on PRs
     steps:
-      - uses: bcgov/actions/pr-validate@32a9fac5afe745cca5b5ea52daf84261eaadf4b4 # v0.17.1
+      - uses: bcgov/actions/pr-validate@4e1b94f9b87caa951ea18ff325024fd144b97c12 # v1.0.0
         with:
           markdown: |
             - [Java](https://${{ github.event.repository.name }}-${{ github.event.number }}-backend-java.apps.silver.devops.gov.bc.ca)
@@ -29,6 +29,6 @@ jobs:
     needs: [validate]
     runs-on: ubuntu-26.04
     steps:
-      - uses: bcgov/actions/workflow-results@32a9fac5afe745cca5b5ea52daf84261eaadf4b4 # v0.17.1
+      - uses: bcgov/actions/workflow-results@4e1b94f9b87caa951ea18ff325024fd144b97c12 # v1.0.0
         with:
           needs: ${{ toJson(needs) }}
