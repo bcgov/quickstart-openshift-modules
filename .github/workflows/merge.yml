@@ -34,7 +34,7 @@ jobs:
       # Resolve the image digest built for this commit (squash merges walk back to the PR build)
       - name: Resolve image
         id: tracker
-        uses: bcgov/actions/image-tracker@4e1b94f9b87caa951ea18ff325024fd144b97c12 # v1.0.0
+        uses: bcgov/actions/image-tracker@0517d370207236f6552f6967916985c9c8f3b30d # v1.1.0
         with:
           packages: ${{ matrix.package }}
 
